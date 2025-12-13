@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cleverlike Studio: Smart GIF</title>
+    <title>Cleverlike Studio: New Animations</title>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
     <script src="https://unpkg.com/gif.js@0.2.0/dist/gif.js"></script>
 
     <style>
@@ -27,10 +29,12 @@
             overflow: hidden; user-select: none;
         }
 
+        /* --- SIDEBAR --- */
         #sidebar {
             width: 350px; height: 100%;
             background: var(--sidebar-bg); border-right: 1px solid var(--border);
             display: flex; flex-direction: column; z-index: 20;
+            flex-shrink: 0;
         }
 
         #logo-container {
@@ -41,35 +45,81 @@
             display: flex; justify-content: center; align-items: center;
         }
 
-        #logo-img {
-            max-width: 100%; height: auto; max-height: 50px; display: block;
-        }
+        #logo-img { max-width: 100%; height: auto; max-height: 50px; display: block; }
 
         .scroll-container {
             padding: 20px; overflow-y: auto; flex-grow: 1;
             display: flex; flex-direction: column; gap: 20px;
         }
 
+        /* --- RIGHT SIDEBAR --- */
+        #sidebar-right {
+            width: 60px; height: 100%;
+            background: #151515; border-left: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center;
+            padding: 15px 0; gap: 12px; z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .right-tool-btn {
+            width: 40px; height: 40px;
+            border: 1px solid #333;
+            background: #2a2a2a;
+            color: #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex; justify-content: center; align-items: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .right-tool-btn:hover::after {
+            content: attr(title);
+            position: absolute; right: 50px;
+            background: #333; color: white;
+            padding: 4px 8px; border-radius: 4px;
+            font-size: 0.7rem; white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .right-tool-btn:hover { background: #444; color: white; border-color: #555; }
+        .right-tool-btn:active { transform: scale(0.95); }
+        .right-tool-btn.active { border-color: var(--accent); color: var(--accent); background: #1a1a1a; }
+        .right-tool-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        .divider { width: 60%; height: 1px; background: #444; margin: 5px 0; }
+
+        /* --- MAIN AREA --- */
         #main-area {
-            flex-grow: 1; display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            background: #222; padding: 10px;
+            flex-grow: 1; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center; 
+            background: #222; 
+            padding: 20px;
+            overflow: hidden;
         }
 
         #app-title {
             font-family: var(--font-heading);
-            font-size: 1.5rem; color: #fff; margin: 0 0 15px 0;
+            font-size: 1.5rem; color: #fff; margin: 0 0 10px 0;
             letter-spacing: 1px; font-weight: 700;
             text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            flex-shrink: 0;
         }
 
+        /* --- STAGE --- */
         #stage-wrapper {
             aspect-ratio: 16 / 9; 
-            width: 100%; max-height: 85vh;
+            width: min(100%, 142.22vh);
+            margin: 0 auto;
             box-shadow: 0 0 50px rgba(0,0,0,0.5);
             position: relative; 
             background: #eeeeee; 
-            overflow: hidden; border-radius: 4px;
+            overflow: hidden; 
+            border-radius: 4px;
         }
         
         #stage-wrapper.transparent-mode {
@@ -87,6 +137,7 @@
         #canvas-container.mode-rotate:active { cursor: grabbing; }
         #canvas-container.mode-move { cursor: move; }
 
+        /* --- TOOLBAR --- */
         #toolbar {
             position: absolute; top: 15px; right: 15px; 
             background: rgba(255, 255, 255, 0.95); padding: 5px; 
@@ -103,6 +154,53 @@
         .tool-btn:hover { background: #f5f5f5; }
         .tool-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
 
+        /* --- FOOTER BAR --- */
+        #footer-bar {
+            width: 100%;
+            max-width: min(100%, 142.22vh); 
+            margin-top: 15px;
+            padding: 15px 25px;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+            border: 1px solid #333;
+            box-sizing: border-box; 
+        }
+
+        #export-group { display: flex; align-items: center; gap: 10px; flex-grow: 1; }
+        
+        select#export-format {
+            padding: 10px; border-radius: 4px; border: 1px solid #444;
+            background: #333; color: white; font-size: 0.9rem;
+            outline: none; width: 300px;
+        }
+
+        .btn-record { 
+            background: #d32f2f; color: white; padding: 10px 20px; 
+            border: none; border-radius: 4px; cursor: pointer; 
+            font-weight: 600; font-size: 1rem;
+            transition: background 0.3s; 
+            display: flex; align-items: center; gap: 8px; white-space: nowrap;
+        }
+        .btn-record:hover { background: #b71c1c; }
+        .btn-record.recording { animation: pulse 1s infinite; background: white; color: #d32f2f; }
+        .btn-record.processing { background: var(--accent); color: white; animation: none; cursor: wait; }
+        .btn-record.ready { background: #28a745; color: white; animation: none; }
+        
+        #status-container {
+            display: flex; align-items: center; gap: 15px;
+            border-left: 1px solid #444; padding-left: 20px;
+            min-width: 200px;
+        }
+        #timer { font-family: monospace; font-size: 1.1rem; color: #fff; font-weight: bold; }
+        #status { font-size: 0.9rem; color: #aaa; }
+
+        /* --- SIDEBAR COMPONENTS --- */
         .text-box {
             position: absolute; top: 10%; left: 10%;
             min-width: 150px; padding: 10px;
@@ -130,13 +228,8 @@
         button:hover { background: #444; }
         .btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
         .btn-icon { padding: 8px; font-size: 1rem; }
-        .btn-record { background: #d32f2f; color: white; padding: 15px; margin-top: auto; transition: background 0.3s; }
-        .btn-record.recording { animation: pulse 1s infinite; background: white; color: #d32f2f; }
-        .btn-record.processing { background: var(--accent); color: white; animation: none; cursor: wait; }
-        .btn-record.ready { background: #28a745; color: white; animation: none; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
         .hidden { display: none !important; }
-        #status { text-align: center; padding: 10px; font-size: 0.75rem; color: #888; }
     </style>
     
     <script type="importmap">
@@ -160,15 +253,21 @@
                 <h3>1. Model Controls</h3>
                 <button id="btn-upload-glb" class="btn-primary">📂 Load GLB</button>
                 <input type="file" id="glb-input" class="hidden" accept=".glb,.gltf">
-                
                 <div style="margin-top:10px;">
-                    <label>Scale</label> 
-                    <input type="range" id="scale-slider" min="0.1" max="5" step="0.1" value="1">
+                    <label>Scale</label><input type="range" id="scale-slider" min="0.1" max="5" step="0.1" value="1">
+                    
                     <div class="row-check"><input type="checkbox" id="spin-enable" checked><label for="spin-enable" style="margin:0;">Enable Spin</label></div>
                     <label>Spin Speed</label> <input type="range" id="spin-speed" min="0" max="5" step="0.1" value="0.5">
-                    <div class="row-check"><input type="checkbox" id="bounce-enable"><label for="bounce-enable" style="margin:0;">Enable Bounce</label></div>
-                    <label>Bounce Speed</label> <input type="range" id="bounce-speed" min="0.1" max="10" step="0.1" value="3">
-                    <label>Bounce Height</label> <input type="range" id="bounce-height" min="0.1" max="5" step="0.1" value="0.5">
+                    
+                    <div class="row-check"><input type="checkbox" id="bounce-enable"><label for="bounce-enable" style="margin:0;">Enable Jump</label></div>
+                    <label>Jump Speed</label> <input type="range" id="bounce-speed" min="0.1" max="10" step="0.1" value="3">
+                    <label>Jump Height</label> <input type="range" id="bounce-height" min="0.1" max="2.0" step="0.1" value="0.5">
+
+                    <div class="row-check"><input type="checkbox" id="pulse-enable"><label for="pulse-enable" style="margin:0;">Enable Pulse</label></div>
+                    <label>Pulse Speed</label> <input type="range" id="pulse-speed" min="0.1" max="10" step="0.1" value="2">
+
+                    <div class="row-check"><input type="checkbox" id="rock-enable"><label for="rock-enable" style="margin:0;">Enable Rocking</label></div>
+                    <label>Rock Speed</label> <input type="range" id="rock-speed" min="0.1" max="10" step="0.1" value="1">
                 </div>
             </div>
 
@@ -211,14 +310,7 @@
                 <button id="btn-add-text" class="btn-primary">+ Add Text Box</button>
                 <div id="text-properties">
                     <div class="row">
-                        <div class="col-50"><label>Font</label>
-                            <select id="font-family">
-                                <option value="Arial">Arial</option>
-                                <option value="Times New Roman">Times</option>
-                                <option value="Verdana">Verdana</option>
-                                <option value="Impact">Impact</option>
-                            </select>
-                        </div>
+                        <div class="col-50"><label>Font</label><select id="font-family"><option value="Arial">Arial</option><option value="Times New Roman">Times</option><option value="Verdana">Verdana</option><option value="Impact">Impact</option></select></div>
                         <div class="col-50"><label>Size</label><input type="number" id="font-size" value="32"></div>
                     </div>
                     <label>Alignment</label>
@@ -239,18 +331,7 @@
                     <button id="btn-delete-text" style="background:#d32f2f; margin-top:10px;">Delete Box</button>
                 </div>
             </div>
-
-            <div class="section">
-                <h3>5. Export</h3>
-                <label>Format</label>
-                <select id="export-format">
-                    <option value="mp4">Video (MP4)</option>
-                    <option value="gif">Animation (GIF)</option>
-                </select>
-            </div>
         </div>
-        <button id="btn-record" class="btn-record">● Start Recording</button>
-        <div id="status">Ready</div>
     </div>
 
     <div id="main-area">
@@ -261,9 +342,36 @@
                 <button class="tool-btn active" id="tool-rotate">🔄 Rotate</button>
                 <button class="tool-btn" id="tool-move">✢ Move</button>
             </div>
-            
             <div id="canvas-container" class="mode-rotate"></div>
         </div>
+
+        <div id="footer-bar">
+            <div id="export-group">
+                <label style="color:#ddd; font-weight:600;">Export Format:</label>
+                <select id="export-format">
+                    <option value="mp4">Video (MP4) - Best Quality</option>
+                    <option value="gif">Animation (GIF) - Larger File</option>
+                    <option value="png">Image (PNG) - Instant Snapshot</option>
+                </select>
+            </div>
+            <button id="btn-record" class="btn-record">● Start Recording</button>
+            <div id="status-container">
+                <span id="timer">00:00</span>
+                <span id="status">Ready</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="sidebar-right">
+        <button class="right-tool-btn" id="btn-undo" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button class="right-tool-btn" id="btn-redo" title="Redo (Ctrl+Y)" disabled>↷</button>
+        <div class="divider"></div>
+        <button class="right-tool-btn" id="filter-none" title="No Filter">🚫</button>
+        <button class="right-tool-btn" id="filter-cool" title="Cool Tone">❄️</button>
+        <button class="right-tool-btn" id="filter-warm" title="Warm Tone">☀️</button>
+        <button class="right-tool-btn" id="filter-sepia" title="Sepia">📜</button>
+        <button class="right-tool-btn" id="filter-old" title="Old Timey">📼</button>
+        <button class="right-tool-btn" id="filter-pixel" title="Pixel Art">👾</button>
     </div>
 
     <script type="module">
@@ -282,13 +390,7 @@
         const camera = new THREE.PerspectiveCamera(45, WIDTH/HEIGHT, 0.1, 1000);
         camera.position.set(0, 3, 10);
 
-        // antialias: false for crisp pixel art edges in GIF
-        const renderer = new THREE.WebGLRenderer({ 
-            antialias: false, 
-            preserveDrawingBuffer: true, 
-            alpha: true,
-            logarithmicDepthBuffer: true 
-        });
+        const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, alpha: true, logarithmicDepthBuffer: true });
         renderer.setSize(WIDTH, HEIGHT);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap; 
@@ -299,24 +401,15 @@
         const ambient = new THREE.AmbientLight(0xffffff, 0.8); scene.add(ambient);
         
         const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
-        dirLight.position.set(5, 10, 5);
-        dirLight.castShadow = true;
-        
-        // SHADOW FIXES
-        dirLight.shadow.mapSize.width = 4096; 
-        dirLight.shadow.mapSize.height = 4096;
-        dirLight.shadow.radius = 0; 
-        dirLight.shadow.bias = -0.0005; 
-        dirLight.shadow.normalBias = 0.05; // Fix Shadow Acne
-        
+        dirLight.position.set(5, 10, 5); dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 4096; dirLight.shadow.mapSize.height = 4096;
+        dirLight.shadow.radius = 0; dirLight.shadow.bias = -0.0005; dirLight.shadow.normalBias = 0.05; 
         scene.add(dirLight);
 
         const shadowPlaneGeo = new THREE.PlaneGeometry(50, 50);
         const shadowPlaneMat = new THREE.ShadowMaterial({ opacity: 0.3, color: 0x000000 });
         const shadowPlane = new THREE.Mesh(shadowPlaneGeo, shadowPlaneMat);
-        shadowPlane.rotation.x = -Math.PI / 2;
-        shadowPlane.position.y = -0.01;
-        shadowPlane.receiveShadow = true;
+        shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = -0.01; shadowPlane.receiveShadow = true;
         scene.add(shadowPlane);
         
         const controls = new OrbitControls(camera, renderer.domElement);
@@ -327,33 +420,107 @@
             scale: document.getElementById('scale-slider'), 
             spinEnable: document.getElementById('spin-enable'), spinSpeed: document.getElementById('spin-speed'),
             bounceEnable: document.getElementById('bounce-enable'), bounceSpeed: document.getElementById('bounce-speed'), bounceHeight: document.getElementById('bounce-height'),
-            status: document.getElementById('status'), 
+            // NEW UI HANDLES
+            pulseEnable: document.getElementById('pulse-enable'), pulseSpeed: document.getElementById('pulse-speed'),
+            rockEnable: document.getElementById('rock-enable'), rockSpeed: document.getElementById('rock-speed'),
+            
+            status: document.getElementById('status'), timer: document.getElementById('timer'),
             bgTransparent: document.getElementById('bg-transparent'), bgStdControls: document.getElementById('bg-standard-controls'), colTop: document.getElementById('col-top'), colBot: document.getElementById('col-bot'),
-            fontFamily: document.getElementById('font-family'), fontSize: document.getElementById('font-size'),
-            textColor: document.getElementById('text-color'), boxBg: document.getElementById('box-bg'), boxOpacity: document.getElementById('box-opacity'),
-            alignLeft: document.getElementById('align-left'), alignCenter: document.getElementById('align-center'), alignRight: document.getElementById('align-right'),
-            borderWidth: document.getElementById('border-width'), borderColor: document.getElementById('border-color'),
             toolRotate: document.getElementById('tool-rotate'), toolMove: document.getElementById('tool-move'),
             exportFormat: document.getElementById('export-format'),
             shadowEnable: document.getElementById('shadow-enable'), shadowOpacity: document.getElementById('shadow-opacity'), shadowBlur: document.getElementById('shadow-blur'), shadowAngle: document.getElementById('shadow-angle'), shadowColor: document.getElementById('shadow-color'),
+            btnUndo: document.getElementById('btn-undo'), btnRedo: document.getElementById('btn-redo'),
+            filterBtns: document.querySelectorAll('.right-tool-btn[id^="filter-"]')
         };
         
         let model = null; let selectedTextBox = null; const clock = new THREE.Clock();
         let currentBgTexture = null; 
+        let currentFilter = 'none';
+
+        const FILTERS = {
+            'filter-none': 'none',
+            'filter-cool': 'hue-rotate(30deg) saturate(0.8) contrast(1.1)',
+            'filter-warm': 'sepia(0.2) hue-rotate(-10deg) saturate(1.2)',
+            'filter-sepia': 'sepia(1)',
+            'filter-old': 'grayscale(1) contrast(1.2) brightness(0.9)',
+            'filter-pixel': 'pixel'
+        };
+
+        function setFilter(id) {
+            ui.filterBtns.forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            currentFilter = FILTERS[id];
+            
+            if(currentFilter === 'pixel') {
+                renderer.setSize(320, 180, false); 
+                renderer.domElement.style.imageRendering = 'pixelated';
+                container.style.filter = 'none';
+            } else {
+                renderer.setSize(WIDTH, HEIGHT, false);
+                renderer.domElement.style.imageRendering = 'auto';
+                container.style.filter = currentFilter;
+            }
+            saveState();
+        }
+
+        ui.filterBtns.forEach(btn => btn.onclick = () => setFilter(btn.id));
+        document.getElementById('filter-none').classList.add('active');
+
+        // --- HISTORY SYSTEM ---
+        const history = []; let historyIndex = -1; let isRestoring = false;
+
+        function saveState() {
+            if(isRestoring) return;
+            if(historyIndex < history.length - 1) history.splice(historyIndex + 1);
+            
+            const state = {
+                camPos: camera.position.clone(), camTarget: controls.target.clone(), camZoom: camera.zoom,
+                modScale: ui.scale.value,
+                spin: ui.spinEnable.checked, spinSpeed: ui.spinSpeed.value, 
+                bounce: ui.bounceEnable.checked,
+                pulse: ui.pulseEnable.checked, pulseSpeed: ui.pulseSpeed.value,
+                rock: ui.rockEnable.checked, rockSpeed: ui.rockSpeed.value,
+                bgTrans: ui.bgTransparent.checked,
+                filter: currentFilter,
+                shadow: { op: ui.shadowOpacity.value, blur: ui.shadowBlur.value, ang: ui.shadowAngle.value, col: ui.shadowColor.value }
+            };
+            history.push(JSON.stringify(state)); historyIndex++; updateHistoryButtons();
+        }
+
+        function restoreState(jsonState) {
+            isRestoring = true;
+            const state = JSON.parse(jsonState);
+            camera.position.copy(state.camPos); controls.target.copy(state.camTarget); camera.zoom = state.camZoom; camera.updateProjectionMatrix(); controls.update();
+            ui.scale.value = state.modScale;
+            ui.spinEnable.checked = state.spin; ui.spinSpeed.value = state.spinSpeed; 
+            ui.bounceEnable.checked = state.bounce;
+            ui.pulseEnable.checked = state.pulse; ui.pulseSpeed.value = state.pulseSpeed;
+            ui.rockEnable.checked = state.rock; ui.rockSpeed.value = state.rockSpeed;
+            
+            ui.bgTransparent.checked = state.bgTrans; applyBackgroundState();
+            ui.shadowOpacity.value = state.shadow.op; ui.shadowBlur.value = state.shadow.blur; ui.shadowAngle.value = state.shadow.ang; ui.shadowColor.value = state.shadow.col; updateShadows();
+
+            const filterId = Object.keys(FILTERS).find(key => FILTERS[key] === state.filter);
+            if(filterId) {
+                ui.filterBtns.forEach(b => b.classList.remove('active')); document.getElementById(filterId).classList.add('active'); currentFilter = state.filter;
+                if(currentFilter === 'pixel') {
+                    renderer.setSize(320, 180, false); renderer.domElement.style.imageRendering = 'pixelated'; container.style.filter = 'none';
+                } else {
+                    renderer.setSize(WIDTH, HEIGHT, false); renderer.domElement.style.imageRendering = 'auto'; container.style.filter = currentFilter;
+                }
+            }
+            isRestoring = false;
+        }
+
+        function updateHistoryButtons() { ui.btnUndo.disabled = historyIndex <= 0; ui.btnRedo.disabled = historyIndex >= history.length - 1; }
+        ui.btnUndo.onclick = () => { if(historyIndex > 0) { historyIndex--; restoreState(history[historyIndex]); updateHistoryButtons(); } };
+        ui.btnRedo.onclick = () => { if(historyIndex < history.length - 1) { historyIndex++; restoreState(history[historyIndex]); updateHistoryButtons(); } };
+        renderer.domElement.addEventListener('mouseup', () => { if(controls.enabled || !controls.enabled) saveState(); }); 
+        document.querySelectorAll('input').forEach(el => el.addEventListener('change', saveState));
 
         function setStatus(msg) { ui.status.innerText = msg; }
-        
-        ui.toolRotate.onclick = () => { 
-            ui.toolRotate.classList.add('active'); ui.toolMove.classList.remove('active'); 
-            controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
-            container.className = 'mode-rotate';
-        };
-        
-        ui.toolMove.onclick = () => { 
-            ui.toolMove.classList.add('active'); ui.toolRotate.classList.remove('active'); 
-            controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
-            container.className = 'mode-move';
-        };
+        ui.toolRotate.onclick = () => { ui.toolRotate.classList.add('active'); ui.toolMove.classList.remove('active'); controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }; container.className = 'mode-rotate'; };
+        ui.toolMove.onclick = () => { ui.toolMove.classList.add('active'); ui.toolRotate.classList.remove('active'); controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }; container.className = 'mode-move'; };
 
         const gltfLoader = new GLTFLoader();
         document.getElementById('btn-upload-glb').onclick = () => document.getElementById('glb-input').click();
@@ -363,51 +530,31 @@
             gltfLoader.load(URL.createObjectURL(e.target.files[0]), (gltf) => {
                 if(model) contentGroup.remove(model);
                 model = gltf.scene;
-                
-                model.traverse(c => { 
-                    if(c.isMesh) { 
-                        c.castShadow = true; 
-                        c.receiveShadow = true; 
-                        if(c.material.map) {
-                            c.material.map.magFilter = THREE.NearestFilter; 
-                            c.material.map.minFilter = THREE.NearestFilter; 
-                        }
-                    }
-                });
-                
+                model.traverse(c => { if(c.isMesh) { c.castShadow = true; c.receiveShadow = true; if(c.material.map) c.material.map.magFilter = THREE.NearestFilter; }});
                 const box = new THREE.Box3().setFromObject(model); const center = box.getCenter(new THREE.Vector3());
-                model.position.sub(center); 
-                const size = new THREE.Vector3(); box.getSize(size); model.position.y += size.y / 2;
+                model.position.sub(center); const size = new THREE.Vector3(); box.getSize(size); model.position.y += size.y / 2;
                 contentGroup.add(model); controls.reset(); setStatus("Model Loaded");
+                history.length = 0; historyIndex = -1; saveState();
             });
         };
 
         function updateShadows() {
             if(ui.shadowEnable.checked) {
-                shadowPlane.visible = true; dirLight.castShadow = true;
-                shadowPlaneMat.opacity = ui.shadowOpacity.value; shadowPlaneMat.color.set(ui.shadowColor.value);
-                dirLight.shadow.radius = ui.shadowBlur.value;
-                const angle = parseFloat(ui.shadowAngle.value); const radius = 10;
-                dirLight.position.set(Math.sin(angle)*radius, 10, Math.cos(angle)*radius);
+                shadowPlane.visible = true; dirLight.castShadow = true; shadowPlaneMat.opacity = ui.shadowOpacity.value; shadowPlaneMat.color.set(ui.shadowColor.value);
+                dirLight.shadow.radius = ui.shadowBlur.value; dirLight.position.set(Math.sin(ui.shadowAngle.value)*10, 10, Math.cos(ui.shadowAngle.value)*10);
             } else { shadowPlane.visible = false; dirLight.castShadow = false; }
         }
         ui.shadowEnable.onchange = updateShadows; ui.shadowOpacity.oninput = updateShadows; ui.shadowBlur.oninput = updateShadows; ui.shadowAngle.oninput = updateShadows; ui.shadowColor.oninput = updateShadows;
 
         function applyBackgroundState() {
-            if(ui.bgTransparent.checked) {
-                scene.background = null; ui.bgStdControls.classList.add('hidden'); stage.classList.add('transparent-mode');
-            } else {
-                ui.bgStdControls.classList.remove('hidden'); stage.classList.remove('transparent-mode');
-                if(currentBgTexture) scene.background = currentBgTexture; else updateGradient();
-            }
+            if(ui.bgTransparent.checked) { scene.background = null; ui.bgStdControls.classList.add('hidden'); stage.classList.add('transparent-mode'); }
+            else { ui.bgStdControls.classList.remove('hidden'); stage.classList.remove('transparent-mode'); if(currentBgTexture) scene.background = currentBgTexture; else updateGradient(); }
         }
         ui.bgTransparent.onchange = applyBackgroundState;
 
         function updateGradient() {
-            const canvas = document.createElement('canvas'); canvas.width = 2; canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-            const grad = ctx.createLinearGradient(0, 0, 0, 512);
-            grad.addColorStop(0, ui.colTop.value); grad.addColorStop(1, ui.colBot.value);
+            const canvas = document.createElement('canvas'); canvas.width = 2; canvas.height = 512; const ctx = canvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 512); grad.addColorStop(0, ui.colTop.value); grad.addColorStop(1, ui.colBot.value);
             ctx.fillStyle = grad; ctx.fillRect(0, 0, 2, 512);
             currentBgTexture = new THREE.CanvasTexture(canvas); currentBgTexture.colorSpace = THREE.SRGBColorSpace;
             if(!ui.bgTransparent.checked) scene.background = currentBgTexture;
@@ -420,59 +567,80 @@
         document.getElementById('bg-input').onchange = (e) => {
              if(e.target.files[0]) {
                  document.getElementById('grad-controls').classList.add('hidden');
-                 new THREE.TextureLoader().load(URL.createObjectURL(e.target.files[0]), (tex) => { 
-                     tex.colorSpace = THREE.SRGBColorSpace; currentBgTexture = tex;
-                     if(!ui.bgTransparent.checked) scene.background = tex;
-                 });
+                 new THREE.TextureLoader().load(URL.createObjectURL(e.target.files[0]), (tex) => { tex.colorSpace = THREE.SRGBColorSpace; currentBgTexture = tex; if(!ui.bgTransparent.checked) scene.background = tex; });
              }
         };
 
+        // Text logic (Simplified)
         document.getElementById('btn-add-text').onclick = () => {
-            const box = document.createElement('div'); box.className = 'text-box'; applyBoxStyle(box);
+            const box = document.createElement('div'); box.className = 'text-box';
+            box.style.fontFamily = document.getElementById('font-family').value; box.style.fontSize = document.getElementById('font-size').value + 'px'; box.style.color = document.getElementById('text-color').value; box.style.backgroundColor = document.getElementById('box-bg').value;
             const content = document.createElement('div'); content.className = 'text-content'; content.contentEditable = true; content.innerText = "Type Here";
-            content.onfocus = () => selectBox(box); box.onmousedown = (e) => { if(e.target !== content) selectBox(box); };
-            box.appendChild(content); stage.appendChild(box); makeDraggable(box); selectBox(box);
-        };
-        function applyBoxStyle(box) {
-            box.style.fontFamily = ui.fontFamily.value; box.style.fontSize = ui.fontSize.value + 'px'; box.style.color = ui.textColor.value;
-            const hex = ui.boxBg.value; const r = parseInt(hex.substr(1,2),16); const g = parseInt(hex.substr(3,2),16); const b = parseInt(hex.substr(5,2),16);
-            box.style.backgroundColor = `rgba(${r},${g},${b},${ui.boxOpacity.value})`;
-            const bw = ui.borderWidth.value;
-            if(bw > 0) box.style.border = `${bw}px solid ${ui.borderColor.value}`;
-            else box.style.border = '2px solid transparent';
-        }
-        function selectBox(box) { 
-            if(selectedTextBox) selectedTextBox.classList.remove('selected'); 
-            selectedTextBox = box; box.classList.add('selected');
-        }
-        const updateSelected = () => { if(selectedTextBox) applyBoxStyle(selectedTextBox); };
-        ui.fontFamily.onchange = updateSelected; ui.fontSize.oninput = updateSelected; ui.textColor.oninput = updateSelected; ui.boxBg.oninput = updateSelected; ui.boxOpacity.oninput = updateSelected;
-        ui.borderWidth.oninput = updateSelected; ui.borderColor.oninput = updateSelected;
-        ui.alignLeft.onclick = () => { if(selectedTextBox) selectedTextBox.style.textAlign = 'left'; };
-        ui.alignCenter.onclick = () => { if(selectedTextBox) selectedTextBox.style.textAlign = 'center'; };
-        ui.alignRight.onclick = () => { if(selectedTextBox) selectedTextBox.style.textAlign = 'right'; };
-        document.getElementById('btn-delete-text').onclick = () => { if(selectedTextBox) { stage.removeChild(selectedTextBox); selectedTextBox = null; } };
-        function makeDraggable(el) {
+            content.onfocus = () => { if(selectedTextBox) selectedTextBox.classList.remove('selected'); selectedTextBox = box; box.classList.add('selected'); };
+            box.onmousedown = (e) => { if(e.target !== content) { if(selectedTextBox) selectedTextBox.classList.remove('selected'); selectedTextBox = box; box.classList.add('selected'); } };
+            box.appendChild(content); stage.appendChild(box); 
             let isDragging = false, startX, startY, startLeft, startTop;
-            el.addEventListener('mousedown', (e) => {
-                const rect = el.getBoundingClientRect();
-                if ((e.clientX > rect.right - 20 && e.clientY > rect.bottom - 20) || e.target.isContentEditable) return;
-                isDragging = true; startX = e.clientX; startY = e.clientY; startLeft = el.offsetLeft; startTop = el.offsetTop;
-            });
-            window.addEventListener('mousemove', (e) => { if (!isDragging) return; el.style.left = `${startLeft + (e.clientX - startX)}px`; el.style.top = `${startTop + (e.clientY - startY)}px`; });
+            box.addEventListener('mousedown', (e) => { const rect = box.getBoundingClientRect(); if ((e.clientX > rect.right - 20 && e.clientY > rect.bottom - 20) || e.target.isContentEditable) return; isDragging = true; startX = e.clientX; startY = e.clientY; startLeft = box.offsetLeft; startTop = box.offsetTop; });
+            window.addEventListener('mousemove', (e) => { if (!isDragging) return; box.style.left = `${startLeft + (e.clientX - startX)}px`; box.style.top = `${startTop + (e.clientY - startY)}px`; });
             window.addEventListener('mouseup', () => { isDragging = false; });
-        }
+        };
+        document.getElementById('btn-delete-text').onclick = () => { if(selectedTextBox) { stage.removeChild(selectedTextBox); selectedTextBox = null; } };
 
         function animate() {
             requestAnimationFrame(animate); 
             const time = clock.getElapsedTime();
             if(model) {
+                // 1. Spin
                 if (ui.spinEnable.checked) animGroup.rotation.y += 0.01 * ui.spinSpeed.value;
-                if (ui.bounceEnable.checked) {
-                    const speed = parseFloat(ui.bounceSpeed.value); const height = parseFloat(ui.bounceHeight.value);
-                    animGroup.position.y = Math.sin(time * speed) * (height * 0.5);
-                } else { animGroup.position.y = 0; }
-                const s = parseFloat(ui.scale.value); animGroup.scale.set(s, s, s);
+                
+                // 2. Rocking (Z-Axis rotation)
+                if (ui.rockEnable.checked) {
+                    animGroup.rotation.z = Math.sin(time * parseFloat(ui.rockSpeed.value)) * 0.15; // Gentle +/- 0.15rad
+                } else {
+                    animGroup.rotation.z = 0;
+                }
+
+                // 3. Jump / Bounce (Y-Axis position + Squash/Stretch Scale)
+                const baseScale = parseFloat(ui.scale.value);
+                let currentScaleX = baseScale;
+                let currentScaleY = baseScale;
+                let currentScaleZ = baseScale;
+
+                if (ui.bounceEnable.checked) { 
+                    const speed = parseFloat(ui.bounceSpeed.value); 
+                    const height = parseFloat(ui.bounceHeight.value);
+                    const wave = Math.sin(time * speed);
+                    
+                    animGroup.position.y = Math.max(0, wave) * height; // Only go UP
+
+                    // Squash & Stretch Logic
+                    if (wave > 0) { // In Air (Stretch)
+                        const stretch = wave * 0.15; 
+                        currentScaleY = baseScale * (1 + stretch); 
+                        currentScaleX = baseScale * (1 - (stretch * 0.5));
+                        currentScaleZ = baseScale * (1 - (stretch * 0.5));
+                    } else { // On Ground (Squash)
+                        const squish = Math.abs(wave) * 0.15; 
+                        currentScaleY = baseScale * (1 - squish); 
+                        currentScaleX = baseScale * (1 + (squish * 0.5));
+                        currentScaleZ = baseScale * (1 + (squish * 0.5));
+                    }
+                } else { 
+                    animGroup.position.y = 0; 
+                }
+
+                // 4. Pulse (Scale modifier)
+                if (ui.pulseEnable.checked) {
+                    const pSpeed = parseFloat(ui.pulseSpeed.value);
+                    // Add a small sine wave to the current scale
+                    const pulseFactor = 1 + (Math.sin(time * pSpeed) * 0.05); // +/- 5% scale
+                    currentScaleX *= pulseFactor;
+                    currentScaleY *= pulseFactor;
+                    currentScaleZ *= pulseFactor;
+                }
+
+                // Apply Final Scale
+                animGroup.scale.set(currentScaleX, currentScaleY, currentScaleZ);
             }
             controls.update(); renderer.render(scene, camera);
         }
@@ -481,142 +649,95 @@
         const btnRec = document.getElementById('btn-record');
         const compositeCanvas = document.createElement('canvas'); compositeCanvas.width = WIDTH; compositeCanvas.height = HEIGHT;
         const ctx = compositeCanvas.getContext('2d');
-        let recorder, chunks = [], drawInterval, blobUrl = null;
-        let gifInstance = null;
+        let recorder, chunks = [], drawInterval, blobUrl = null, gifInstance = null; let startTime = 0, timerInterval = null;
 
         btnRec.onclick = () => { 
+            if(ui.exportFormat.value === 'png') { takeSnapshot(); return; }
             if(btnRec.classList.contains('recording')) stopRecording(); 
             else if(btnRec.classList.contains('ready')) downloadVideo(); 
             else startRecording(); 
         };
 
+        // --- EXPORT: PNG ---
+        function takeSnapshot() {
+            renderFrameToComposite();
+            compositeCanvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = 'cleverlike-studio.png'; a.click();
+            }, 'image/png');
+            setStatus("PNG Saved!");
+        }
+
+        // --- EXPORT: VIDEO/GIF ---
+        function startTimer() { startTime = Date.now(); timerInterval = setInterval(() => { const diff = Date.now() - startTime; const secs = Math.floor(diff / 1000); ui.timer.innerText = `${Math.floor(secs / 60).toString().padStart(2,'0')}:${(secs % 60).toString().padStart(2,'0')}`; }, 1000); }
+        function stopTimer() { clearInterval(timerInterval); ui.timer.innerText = "00:00"; }
+
         async function startRecording() {
-            const format = ui.exportFormat.value;
-            chunks = [];
-            
-            if(format === 'gif') {
+            chunks = []; startTimer();
+            if(ui.exportFormat.value === 'gif') {
                 try {
-                    const workerBlob = await fetch('https://unpkg.com/gif.js@0.2.0/dist/gif.worker.js').then(r => r.blob());
-                    const workerUrl = URL.createObjectURL(workerBlob);
-                    
-                    const gifOpts = { 
-                        workers: 4, 
-                        quality: 1, 
-                        width: WIDTH / 2, 
-                        height: HEIGHT / 2, 
-                        workerScript: workerUrl
-                    };
-                    
-                    // SMART DITHERING LOGIC
-                    if(ui.bgTransparent.checked) {
-                        gifOpts.transparent = 0x00ff00;
-                        gifOpts.dither = false; // No Dither on Transparent
-                    } else {
-                        gifOpts.dither = true; // Yes Dither on Solid (Gradient)
-                    }
-                    
+                    const workerUrl = URL.createObjectURL(await fetch('https://unpkg.com/gif.js@0.2.0/dist/gif.worker.js').then(r => r.blob()));
+                    const gifOpts = { workers: 4, quality: 1, width: WIDTH / 2, height: HEIGHT / 2, workerScript: workerUrl, dither: false };
+                    if(ui.bgTransparent.checked) gifOpts.transparent = 0x00ff00; else gifOpts.dither = true;
                     gifInstance = new GIF(gifOpts);
                     gifInstance.on('finished', (blob) => prepareDownload(blob, 'gif'));
                     gifInstance.on('progress', (p) => setStatus(`Rendering GIF... ${Math.round(p * 100)}%`));
-                } catch(e) { alert("Network error: Cannot load GIF worker."); return; }
+                } catch(e) { alert("Network error"); return; }
             } else {
                 const mimeTypes = ['video/mp4;codecs=h264,aac', 'video/mp4', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm'];
-                let selectedMime = mimeTypes.find(type => MediaRecorder.isTypeSupported(type));
-                if(!selectedMime) { alert("Browser recording not supported."); return; }
                 const stream = compositeCanvas.captureStream(30);
-                recorder = new MediaRecorder(stream, { mimeType: selectedMime, videoBitsPerSecond: 8000000 });
+                recorder = new MediaRecorder(stream, { mimeType: mimeTypes.find(t => MediaRecorder.isTypeSupported(t)) || 'video/webm', videoBitsPerSecond: 8000000 });
                 recorder.ondataavailable = e => chunks.push(e.data);
-                recorder.onstop = () => {
-                    const blob = new Blob(chunks, { type: selectedMime });
-                    prepareDownload(blob, selectedMime.includes('mp4') ? 'mp4' : 'webm');
-                };
+                recorder.onstop = () => prepareDownload(new Blob(chunks, {type: recorder.mimeType}), recorder.mimeType.includes('mp4') ? 'mp4' : 'webm');
                 recorder.start();
             }
-
-            btnRec.classList.add('recording'); btnRec.innerText = "■ Stop Recording"; 
-            setStatus(format === 'gif' ? "Recording GIF frames..." : "Recording Video...");
-            
+            btnRec.classList.add('recording'); btnRec.innerText = "■ Stop Recording"; setStatus("Recording...");
             drawInterval = setInterval(() => {
                 renderFrameToComposite();
-                if(format === 'gif') {
-                    const smCanvas = document.createElement('canvas'); smCanvas.width = WIDTH / 2; smCanvas.height = HEIGHT / 2;
-                    const smCtx = smCanvas.getContext('2d');
-                    
-                    if(ui.bgTransparent.checked) {
-                        smCtx.fillStyle = '#00ff00'; // Green Key
-                        smCtx.fillRect(0,0,smCanvas.width, smCanvas.height);
-                    }
-                    
-                    smCtx.drawImage(compositeCanvas, 0, 0, smCanvas.width, smCanvas.height);
+                if(ui.exportFormat.value === 'gif') {
+                    const smCanvas = document.createElement('canvas'); smCanvas.width = WIDTH/2; smCanvas.height = HEIGHT/2; const smCtx = smCanvas.getContext('2d');
+                    if(ui.bgTransparent.checked) { smCtx.fillStyle = '#00ff00'; smCtx.fillRect(0,0,smCanvas.width,smCanvas.height); }
+                    smCtx.drawImage(compositeCanvas,0,0,smCanvas.width,smCanvas.height);
                     gifInstance.addFrame(smCanvas, {delay: 33});
                 }
             }, 1000/30);
         }
 
-        function stopRecording() { 
-            clearInterval(drawInterval); 
-            const format = ui.exportFormat.value;
-            btnRec.classList.remove('recording');
-            
-            if(format === 'gif') {
-                setStatus("Rendering GIF (Please Wait)...");
-                btnRec.classList.add('processing'); btnRec.innerText = "⏳ Rendering...";
-                gifInstance.render();
-            } else {
-                recorder.stop(); setStatus("Processing..."); 
-            }
-        }
+        function stopRecording() { clearInterval(drawInterval); stopTimer(); btnRec.classList.remove('recording'); if(ui.exportFormat.value === 'gif') { setStatus("Rendering..."); btnRec.classList.add('processing'); gifInstance.render(); } else { recorder.stop(); setStatus("Processing..."); } }
+        function prepareDownload(blob, ext) { blobUrl = URL.createObjectURL(blob); btnRec.classList.remove('processing'); btnRec.classList.add('ready'); btnRec.innerText = "⬇ Download " + ext.toUpperCase(); btnRec.dataset.ext = ext; setStatus("Ready!"); }
+        function downloadVideo() { const a = document.createElement('a'); a.href = blobUrl; a.download = `cleverlike-studio.${btnRec.dataset.ext}`; document.body.appendChild(a); a.click(); document.body.removeChild(a); btnRec.classList.remove('ready'); btnRec.innerText = "● Start Recording"; setStatus("Saved!"); }
 
-        function prepareDownload(blob, ext) {
-            blobUrl = URL.createObjectURL(blob);
-            btnRec.classList.remove('processing'); btnRec.classList.add('ready'); 
-            btnRec.innerText = "⬇ Download " + ext.toUpperCase(); btnRec.dataset.ext = ext;
-            setStatus("Ready to Save!");
-        }
-
-        function downloadVideo() {
-            if(!blobUrl) return;
-            const a = document.createElement('a'); a.href = blobUrl; a.download = `cleverlike-studio.${btnRec.dataset.ext}`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            btnRec.classList.remove('ready'); btnRec.innerText = "● Start Recording"; setStatus("Saved!");
-        }
-
-        function drawSmartText(ctx, text, x, y, maxWidth, lineHeight, align) {
-            const paragraphs = text.split('\n');
-            for (let p = 0; p < paragraphs.length; p++) {
-                const words = paragraphs[p].split(' ');
-                let line = ''; let lines = [];
-                for (let n = 0; n < words.length; n++) {
-                    let testLine = line + words[n] + ' '; let metrics = ctx.measureText(testLine);
-                    if (metrics.width > maxWidth && line !== '') { lines.push(line); line = words[n] + ' '; } else { line = testLine; }
-                }
-                lines.push(line);
-                for(let l of lines) {
-                    let dx = x;
-                    if(align === 'center') dx = x + (maxWidth - ctx.measureText(l).width) / 2;
-                    if(align === 'right') dx = x + (maxWidth - ctx.measureText(l).width);
-                    ctx.fillText(l, dx, y); y += lineHeight;
-                }
-            }
-        }
+        ui.exportFormat.onchange = () => {
+            if(ui.exportFormat.value === 'png') { btnRec.innerText = "📸 Take Snapshot"; btnRec.style.background = "#007bff"; } 
+            else { btnRec.innerText = "● Start Recording"; btnRec.style.background = "#d32f2f"; }
+        };
 
         function renderFrameToComposite() {
+            if(currentFilter !== 'none' && currentFilter !== 'pixel') { ctx.filter = currentFilter; } else { ctx.filter = 'none'; }
+            if(currentFilter === 'pixel') { renderer.setSize(320, 180, false); ctx.imageSmoothingEnabled = false; } else { ctx.imageSmoothingEnabled = true; }
+
             ctx.clearRect(0, 0, WIDTH, HEIGHT);
-            ctx.drawImage(renderer.domElement, 0, 0);
-            const stageW = stage.offsetWidth; const stageH = stage.offsetHeight;
+            ctx.drawImage(renderer.domElement, 0, 0, WIDTH, HEIGHT);
+            
+            if(currentFilter === 'pixel') renderer.setSize(WIDTH, HEIGHT, false);
+            ctx.filter = 'none'; 
+            
             document.querySelectorAll('.text-box').forEach(box => {
-                const xPct = box.offsetLeft / stageW; const yPct = box.offsetTop / stageH;
-                const wPct = box.offsetWidth / stageW; const hPct = box.offsetHeight / stageH;
-                const x = xPct * WIDTH; const y = yPct * HEIGHT; const w = wPct * WIDTH; const h = hPct * HEIGHT;
-                
                 const style = getComputedStyle(box);
+                const x = (box.offsetLeft / stage.offsetWidth) * WIDTH;
+                const y = (box.offsetTop / stage.offsetHeight) * HEIGHT;
+                const w = (box.offsetWidth / stage.offsetWidth) * WIDTH;
+                const h = (box.offsetHeight / stage.offsetHeight) * HEIGHT;
+                
                 ctx.fillStyle = style.backgroundColor; ctx.fillRect(x, y, w, h);
                 const bw = parseFloat(style.borderWidth);
-                if(bw > 0) { ctx.lineWidth = bw * (WIDTH / stageW); ctx.strokeStyle = style.borderColor; ctx.strokeRect(x, y, w, h); }
+                if(bw > 0) { ctx.lineWidth = bw * (WIDTH / stage.offsetWidth); ctx.strokeStyle = style.borderColor; ctx.strokeRect(x, y, w, h); }
 
-                const fontScale = WIDTH / stageW; const fontSize = parseFloat(style.fontSize) * fontScale;
-                ctx.font = `${fontSize}px ${style.fontFamily}`; ctx.fillStyle = style.color; ctx.textBaseline = "top";
-                const pad = 10 * fontScale;
-                drawSmartText(ctx, box.innerText, x + pad, y + pad, w - (pad*2), fontSize * 1.2, style.textAlign);
+                const fontScale = WIDTH / stage.offsetWidth;
+                ctx.font = `${parseFloat(style.fontSize)*fontScale}px ${style.fontFamily}`;
+                ctx.fillStyle = style.color;
+                ctx.textBaseline = "top";
+                drawSmartText(ctx, box.innerText, x + 10, y + 10, w - 20, parseFloat(style.fontSize)*fontScale*1.2, style.textAlign);
             });
         }
     </script>
