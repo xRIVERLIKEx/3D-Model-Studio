@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cleverlike Studio: New Animations</title>
+    <title>Cleverlike Studio: Side-by-Side Header</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,16 +36,6 @@
             display: flex; flex-direction: column; z-index: 20;
             flex-shrink: 0;
         }
-
-        #logo-container {
-            padding: 20px;
-            background: #151515;
-            border-bottom: 1px solid var(--border);
-            text-align: center;
-            display: flex; justify-content: center; align-items: center;
-        }
-
-        #logo-img { max-width: 100%; height: auto; max-height: 50px; display: block; }
 
         .scroll-container {
             padding: 20px; overflow-y: auto; flex-grow: 1;
@@ -102,12 +92,26 @@
             overflow: hidden;
         }
 
+        /* NEW HEADER CONTAINER FOR SIDE-BY-SIDE LAYOUT */
+        #header-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        #logo-img { 
+            height: 50px; 
+            width: auto; 
+        }
+
         #app-title {
             font-family: var(--font-heading);
-            font-size: 1.5rem; color: #fff; margin: 0 0 10px 0;
+            font-size: 1.5rem; color: #4da3ff; margin: 0;
             letter-spacing: 1px; font-weight: 700;
             text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            flex-shrink: 0;
         }
 
         /* --- STAGE --- */
@@ -244,10 +248,6 @@
 <body>
 
     <div id="sidebar">
-        <div id="logo-container">
-            <img id="logo-img" src="https://cleverlike.school/assets/CleverlikeStudios-horizontal-Dx_EPvWM.png" alt="Cleverlike Studios">
-        </div>
-
         <div class="scroll-container">
             <div class="section">
                 <h3>1. Model Controls</h3>
@@ -255,17 +255,13 @@
                 <input type="file" id="glb-input" class="hidden" accept=".glb,.gltf">
                 <div style="margin-top:10px;">
                     <label>Scale</label><input type="range" id="scale-slider" min="0.1" max="5" step="0.1" value="1">
-                    
                     <div class="row-check"><input type="checkbox" id="spin-enable" checked><label for="spin-enable" style="margin:0;">Enable Spin</label></div>
                     <label>Spin Speed</label> <input type="range" id="spin-speed" min="0" max="5" step="0.1" value="0.5">
-                    
                     <div class="row-check"><input type="checkbox" id="bounce-enable"><label for="bounce-enable" style="margin:0;">Enable Jump</label></div>
                     <label>Jump Speed</label> <input type="range" id="bounce-speed" min="0.1" max="10" step="0.1" value="3">
                     <label>Jump Height</label> <input type="range" id="bounce-height" min="0.1" max="2.0" step="0.1" value="0.5">
-
                     <div class="row-check"><input type="checkbox" id="pulse-enable"><label for="pulse-enable" style="margin:0;">Enable Pulse</label></div>
                     <label>Pulse Speed</label> <input type="range" id="pulse-speed" min="0.1" max="10" step="0.1" value="2">
-
                     <div class="row-check"><input type="checkbox" id="rock-enable"><label for="rock-enable" style="margin:0;">Enable Rocking</label></div>
                     <label>Rock Speed</label> <input type="range" id="rock-speed" min="0.1" max="10" step="0.1" value="1">
                 </div>
@@ -335,7 +331,10 @@
     </div>
 
     <div id="main-area">
-        <h1 id="app-title">Cleverlike 3D Model Studio</h1>
+        <div id="header-container">
+            <img id="logo-img" src="https://cleverlike.school/assets/CleverlikeStudios-horizontal-Dx_EPvWM.png" alt="Cleverlike Studios">
+            <h1 id="app-title">Cleverlike 3D Model Studio</h1>
+        </div>
 
         <div id="stage-wrapper">
             <div id="toolbar">
@@ -402,7 +401,7 @@
         
         const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
         dirLight.position.set(5, 10, 5); dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 4096; dirLight.shadow.mapSize.height = 4096;
+        dirLight.shadow.mapSize.width = 2048; dirLight.shadow.mapSize.height = 2048;
         dirLight.shadow.radius = 0; dirLight.shadow.bias = -0.0005; dirLight.shadow.normalBias = 0.05; 
         scene.add(dirLight);
 
@@ -420,7 +419,6 @@
             scale: document.getElementById('scale-slider'), 
             spinEnable: document.getElementById('spin-enable'), spinSpeed: document.getElementById('spin-speed'),
             bounceEnable: document.getElementById('bounce-enable'), bounceSpeed: document.getElementById('bounce-speed'), bounceHeight: document.getElementById('bounce-height'),
-            // NEW UI HANDLES
             pulseEnable: document.getElementById('pulse-enable'), pulseSpeed: document.getElementById('pulse-speed'),
             rockEnable: document.getElementById('rock-enable'), rockSpeed: document.getElementById('rock-speed'),
             
@@ -450,7 +448,6 @@
             ui.filterBtns.forEach(b => b.classList.remove('active'));
             document.getElementById(id).classList.add('active');
             currentFilter = FILTERS[id];
-            
             if(currentFilter === 'pixel') {
                 renderer.setSize(320, 180, false); 
                 renderer.domElement.style.imageRendering = 'pixelated';
@@ -472,7 +469,6 @@
         function saveState() {
             if(isRestoring) return;
             if(historyIndex < history.length - 1) history.splice(historyIndex + 1);
-            
             const state = {
                 camPos: camera.position.clone(), camTarget: controls.target.clone(), camZoom: camera.zoom,
                 modScale: ui.scale.value,
@@ -496,7 +492,6 @@
             ui.bounceEnable.checked = state.bounce;
             ui.pulseEnable.checked = state.pulse; ui.pulseSpeed.value = state.pulseSpeed;
             ui.rockEnable.checked = state.rock; ui.rockSpeed.value = state.rockSpeed;
-            
             ui.bgTransparent.checked = state.bgTrans; applyBackgroundState();
             ui.shadowOpacity.value = state.shadow.op; ui.shadowBlur.value = state.shadow.blur; ui.shadowAngle.value = state.shadow.ang; ui.shadowColor.value = state.shadow.col; updateShadows();
 
@@ -541,7 +536,8 @@
         function updateShadows() {
             if(ui.shadowEnable.checked) {
                 shadowPlane.visible = true; dirLight.castShadow = true; shadowPlaneMat.opacity = ui.shadowOpacity.value; shadowPlaneMat.color.set(ui.shadowColor.value);
-                dirLight.shadow.radius = ui.shadowBlur.value; dirLight.position.set(Math.sin(ui.shadowAngle.value)*10, 10, Math.cos(ui.shadowAngle.value)*10);
+                dirLight.shadow.radius = parseFloat(ui.shadowBlur.value) * 1.5; 
+                dirLight.position.set(Math.sin(ui.shadowAngle.value)*10, 10, Math.cos(ui.shadowAngle.value)*10);
             } else { shadowPlane.visible = false; dirLight.castShadow = false; }
         }
         ui.shadowEnable.onchange = updateShadows; ui.shadowOpacity.oninput = updateShadows; ui.shadowBlur.oninput = updateShadows; ui.shadowAngle.oninput = updateShadows; ui.shadowColor.oninput = updateShadows;
@@ -595,12 +591,11 @@
                 
                 // 2. Rocking (Z-Axis rotation)
                 if (ui.rockEnable.checked) {
-                    animGroup.rotation.z = Math.sin(time * parseFloat(ui.rockSpeed.value)) * 0.15; // Gentle +/- 0.15rad
+                    animGroup.rotation.z = Math.sin(time * parseFloat(ui.rockSpeed.value)) * 0.15;
                 } else {
                     animGroup.rotation.z = 0;
                 }
 
-                // 3. Jump / Bounce (Y-Axis position + Squash/Stretch Scale)
                 const baseScale = parseFloat(ui.scale.value);
                 let currentScaleX = baseScale;
                 let currentScaleY = baseScale;
@@ -611,15 +606,14 @@
                     const height = parseFloat(ui.bounceHeight.value);
                     const wave = Math.sin(time * speed);
                     
-                    animGroup.position.y = Math.max(0, wave) * height; // Only go UP
+                    animGroup.position.y = Math.max(0, wave) * height;
 
-                    // Squash & Stretch Logic
-                    if (wave > 0) { // In Air (Stretch)
+                    if (wave > 0) { 
                         const stretch = wave * 0.15; 
                         currentScaleY = baseScale * (1 + stretch); 
                         currentScaleX = baseScale * (1 - (stretch * 0.5));
                         currentScaleZ = baseScale * (1 - (stretch * 0.5));
-                    } else { // On Ground (Squash)
+                    } else { 
                         const squish = Math.abs(wave) * 0.15; 
                         currentScaleY = baseScale * (1 - squish); 
                         currentScaleX = baseScale * (1 + (squish * 0.5));
@@ -629,17 +623,14 @@
                     animGroup.position.y = 0; 
                 }
 
-                // 4. Pulse (Scale modifier)
                 if (ui.pulseEnable.checked) {
                     const pSpeed = parseFloat(ui.pulseSpeed.value);
-                    // Add a small sine wave to the current scale
-                    const pulseFactor = 1 + (Math.sin(time * pSpeed) * 0.05); // +/- 5% scale
+                    const pulseFactor = 1 + (Math.sin(time * pSpeed) * 0.05); 
                     currentScaleX *= pulseFactor;
                     currentScaleY *= pulseFactor;
                     currentScaleZ *= pulseFactor;
                 }
 
-                // Apply Final Scale
                 animGroup.scale.set(currentScaleX, currentScaleY, currentScaleZ);
             }
             controls.update(); renderer.render(scene, camera);
@@ -658,7 +649,6 @@
             else startRecording(); 
         };
 
-        // --- EXPORT: PNG ---
         function takeSnapshot() {
             renderFrameToComposite();
             compositeCanvas.toBlob(blob => {
@@ -668,7 +658,6 @@
             setStatus("PNG Saved!");
         }
 
-        // --- EXPORT: VIDEO/GIF ---
         function startTimer() { startTime = Date.now(); timerInterval = setInterval(() => { const diff = Date.now() - startTime; const secs = Math.floor(diff / 1000); ui.timer.innerText = `${Math.floor(secs / 60).toString().padStart(2,'0')}:${(secs % 60).toString().padStart(2,'0')}`; }, 1000); }
         function stopTimer() { clearInterval(timerInterval); ui.timer.innerText = "00:00"; }
 
@@ -711,6 +700,25 @@
             if(ui.exportFormat.value === 'png') { btnRec.innerText = "📸 Take Snapshot"; btnRec.style.background = "#007bff"; } 
             else { btnRec.innerText = "● Start Recording"; btnRec.style.background = "#d32f2f"; }
         };
+
+        function drawSmartText(ctx, text, x, y, maxWidth, lineHeight, align) {
+            const paragraphs = text.split('\n');
+            for (let p = 0; p < paragraphs.length; p++) {
+                const words = paragraphs[p].split(' ');
+                let line = ''; let lines = [];
+                for (let n = 0; n < words.length; n++) {
+                    let testLine = line + words[n] + ' '; let metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && line !== '') { lines.push(line); line = words[n] + ' '; } else { line = testLine; }
+                }
+                lines.push(line);
+                for(let l of lines) {
+                    let dx = x;
+                    if(align === 'center') dx = x + (maxWidth - ctx.measureText(l).width) / 2;
+                    if(align === 'right') dx = x + (maxWidth - ctx.measureText(l).width);
+                    ctx.fillText(l, dx, y); y += lineHeight;
+                }
+            }
+        }
 
         function renderFrameToComposite() {
             if(currentFilter !== 'none' && currentFilter !== 'pixel') { ctx.filter = currentFilter; } else { ctx.filter = 'none'; }
